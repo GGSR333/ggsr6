@@ -1,5 +1,6 @@
-const CACHE='ggsr-v60-recovery-r1-r3-20261212';
+const CACHE="ggsr-v63-20261217-b";
 const ASSETS=['./index.html','./manual.html','./manifest.json','./cover.jpg','./icon-192.png','./icon-512.png'];
+const OPTIONAL=['./manual.html','./cover.jpg'];
 const SCOPE=new URL(self.registration.scope);
 const assetURLs=new Set(ASSETS.map(path=>new URL(path,SCOPE).href));
 function cacheKey(url){
@@ -10,7 +11,11 @@ function cacheKey(url){
   return assetURLs.has(u.href)?u.href:null;
 }
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(path=>new Request(new URL(path,SCOPE),{cache:'reload'})))));
+  e.waitUntil(caches.open(CACHE).then(async c=>{
+    const request=path=>new Request(new URL(path,SCOPE),{cache:'reload'});
+    await c.addAll(ASSETS.filter(path=>!OPTIONAL.includes(path)).map(request));
+    await Promise.all(OPTIONAL.map(path=>c.add(request(path)).catch(()=>{})));
+  }));
 });
 // No skipWaiting: existing open sessions can finish naturally. Preserve other caches.
 self.addEventListener('activate',e=>{

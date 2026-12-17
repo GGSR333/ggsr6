@@ -1,4 +1,4 @@
-const CACHE="ggsr-v63-20261217-b-trail63";
+const CACHE="ggsr-v63-20261217-b-classic63-r3";
 const ASSETS=['./index.html','./manual.html','./manifest.json','./cover.jpg','./icon-192.png','./icon-512.png'];
 const OPTIONAL=['./manual.html','./cover.jpg'];
 const SCOPE=new URL(self.registration.scope);
